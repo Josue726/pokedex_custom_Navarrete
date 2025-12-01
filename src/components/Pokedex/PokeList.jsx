@@ -14,42 +14,36 @@ export const PokeList =()=>{
     useEffect(
         ()=>{
             const loadData= async()=>{
-                const resData = await getPokemonList(page, 50);
-                setData(resData);
+                const resp = await getPokemonList(page);
+                setData(resp);
             }
             loadData();
-        }
-    , [page, setData]);
-
-    if (!data) {
-        return <div>No se a cargado aun</div>
-    }
+        },
+        [page]
+    );
+    if(!data) return <div className="p-8 text-center">Cargando pokemones...</div>
     return (
         <>
-            <section className="flex flex-wrap gap-4 max-w-325 mx-auto">
-                {
-                    data.results.map(pokemon => {
-                        const id = getPokemonId(pokemon.url);
-                        const imgUrl = getPokemonImgUrl(id);
-                        return (
-                            (<Card
-                                key={id}
-                                id={id}
-                                name={pokemon.name}
-                                defaultImgUri={imgUrl}
-                            />)
-                        )
-                    })
-                }
+            <section className="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 p-4">
+                {data.results.map((p,i)=>{
+                    const id = getPokemonId(p.url);
+                    return (
+                        <Card
+                            key={p.name}
+                            id={id}
+                            name={p.name}
+                            defaultImgUri={getPokemonImgUrl(id)}
+                            types={p.types || []}
+                        />
+                    )
+                })}
             </section>
-            <div className="flex items-center justify-center gap-8">
+            <div className="flex items-center justify-center gap-6 my-4">
                 {page !== 1 && (
                     <Button onClick={()=>{setPage(page-1)}}>Anterior</Button>
                 )}
-                <span>Mostrando página {page} de {Math.ceil(data.count % 50)}</span>
-                {page !== Math.ceil(data.count % 50) && (
-                    <Button onClick={()=>{setPage(page+1)}}>Siguiente</Button>
-                )}
+                <span className="font-medium">Página {page}</span>
+                <Button onClick={()=>{setPage(page+1)}}>Siguiente</Button>
             </div>
         </>
     )
